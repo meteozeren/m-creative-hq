@@ -1,0 +1,2 @@
+# M Creative Group — Virtual Headquarters
+Static prototype. Upload the contents of this folder to a GitHub repository, then import it into Vercel as an Other/static project with no build command and root output. index.html is the architectural view; 3d.html uses Three.js from jsDelivr and building.glb. Agent drafts stay in browser local storage; no AI backend or authentication. A private GitHub repository does not make a Vercel deployment private; configure deployment protection before adding confidential data.
