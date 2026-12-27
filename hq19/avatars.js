@@ -52,7 +52,69 @@ function safeWalk(e,manifest){
  for(const [dx,dz] of [[.45,0],[-.45,0],[0,.40],[0,-.40]])if([0,.25,.5,.75,1].every(f=>safe(x+dx*f,z+dz*f)))return new THREE.Vector3(dx,0,dz);
  return new THREE.Vector3();
 }
-async function modelFor(loader,meta,a,folderURL){const gltf=await loader.loadAsync(new URL('humans/'+a.agent_id+'.glb',folderURL).href);const model=gltf.scene;const bones=boneInfo(model);const scale=meta.height_m/1.75;model.scale.setScalar(scale);const meshes=[];model.traverse(o=>{if(o.isMesh){meshes.push(o);o.userData.agentId=a.agent_id;o.castShadow=false;o.receiveShadow=true;for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(m.name?.startsWith('Hair bob01 mini'))m.color.set('#3a3a3a');if(m.transparent)m.depthWrite=false;}}});return {model,bones,scale,meshes}}
+// V19.1: optional UV-mapped face/eye textures and two head-mounted hairstyles.
+const appearanceTextures=new Map();
+const appearanceLoader=new THREE.TextureLoader();
+const NEW_HAIR=new Set(['executive_assistant','personal_research_assistant']);
+const GRAY_EYES=new Set(['executive_assistant','personal_research_assistant','finance_controller','agency_art_director','publishing_editor_in_chief','publishing_production_editor','reception_navigation']);
+const HAIR_TONES={
+ reception_navigation:'#a39886',finance_controller:'#b2b2b2',finance_accountant:'#aaa29a',
+ legal_compliance:'#9f9f9f',legal_counsel:'#b4a69b',agency_creative_director:'#9d9287',
+ agency_art_director:'#b9ac98',agency_designer:'#8c786a',agency_retoucher:'#75675f',
+ agency_motion:'#9a928a',publishing_managing_editor:'#b7a796',publishing_copy_editor:'#8c7d75',
+ publishing_art_director:'#745348',publishing_editor_in_chief:'#bcbcb8',
+ executive_assistant:'#3a3a3a',personal_research_assistant:'#554942'
+};
+function appearanceUrl(folder,name){return new URL('looks/'+name+'.txt',folder).href}
+async function appearanceData(folder,name,mime){
+ const r=await fetch(appearanceUrl(folder,name));
+ if(!r.ok)throw Error('Appearance asset '+name+' '+r.status);
+ return 'data:'+mime+';base64,'+(await r.text()).trim();
+}
+function appearanceTexture(folder,name){
+ const url=appearanceUrl(folder,name);
+ if(!appearanceTextures.has(url)){
+  appearanceTextures.set(url,appearanceData(folder,name,'image/jpeg').then(data=>appearanceLoader.loadAsync(data)).then(t=>{
+   t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;t.needsUpdate=true;return t;
+  }).catch(err=>{console.warn('Optional appearance texture unavailable:',name,err);return null}));
+ }
+ return appearanceTextures.get(url);
+}
+async function modelFor(loader,meta,a,folderURL){
+ const id=a.agent_id;
+ const [gltf,skin,eyes,hair]=await Promise.all([
+  loader.loadAsync(new URL('humans/'+id+'.glb',folderURL).href),
+  appearanceTexture(folderURL,id+'.jpg'),
+  appearanceTexture(folderURL,GRAY_EYES.has(id)?'eye-cool-gray.jpg':'eye-neutral-brown.jpg'),
+  NEW_HAIR.has(id)?appearanceData(folderURL,id+'-hair.glb','model/gltf-binary').then(data=>loader.loadAsync(data)).then(g=>g.scene).catch(err=>{console.warn('Optional hairstyle unavailable:',id,err);return null}):Promise.resolve(null)
+ ]);
+ const model=gltf.scene,bones=boneInfo(model),scale=meta.height_m/1.75,head=bones.get('head')?.bone;
+ const replacement=!!(hair&&head),meshes=[];
+ model.traverse(o=>{
+  if(!o.isMesh)return;
+  const mats=Array.isArray(o.material)?o.material:[o.material];
+  if(replacement&&mats.some(m=>m.name?.startsWith('Hair ')))o.visible=false;
+  for(const m of mats){
+   const name=m.name||'';
+   if(name.startsWith('Skin ')&&skin){m.map=skin;m.color.set(0xffffff);m.roughness=.58;m.needsUpdate=true}
+   else if(name.startsWith('Brown eyes')&&eyes){m.map=eyes;m.color.set(0xffffff);m.roughness=.3;m.needsUpdate=true}
+   else if(name.startsWith('Hair ')&&HAIR_TONES[id]){m.color.set(HAIR_TONES[id]);m.roughness=.64}
+   else if(name.startsWith('Office textile')){m.roughness=.77}
+   else if(name==='Opaque sheer black tights'){m.color.set('#141519');m.roughness=.8}
+   else if(name==='Wardrobe black'||name==='Black knit collar'){m.color.set('#18191c');m.roughness=.81}
+   else if(name==='Wardrobe navy monochrome'){m.color.set('#34363b');m.roughness=.76}
+   else if(name==='Tailored charcoal'&&NEW_HAIR.has(id)){m.color.set('#202126');m.roughness=.76}
+   if(m.transparent)m.depthWrite=false;
+  }
+ });
+ if(replacement){
+  hair.name='Updated hairstyle';
+  model.add(hair);model.updateMatrixWorld(true);head.attach(hair);
+ }
+ model.scale.setScalar(scale);
+ model.traverse(o=>{if(o.isMesh){o.userData.agentId=id;o.castShadow=false;o.receiveShadow=true;if(o.visible)meshes.push(o)}});
+ return {model,bones,scale,meshes};
+}
 export async function loadAvatars(manifest,groups,folderURL){
  const layer={entries:[],byId:new Map(),warnings:[],architecture:new Map([...groups].map(([n,g])=>[n,g.children[0]])),mode:'3d',motion:true,time:0,acc:0};
  const atlases=new Map(),sheets=[...new Set(manifest.agent_positions.map(a=>a.avatar?.sheet).filter(Boolean))];
