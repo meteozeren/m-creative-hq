@@ -1,9 +1,8 @@
-
 {
   "redirects": [
     {
       "source": "/",
-      "destination": "/hq17/index.html",
+      "destination": "/hq19/index.html",
       "permanent": false
     }
   ]
