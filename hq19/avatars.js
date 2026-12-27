@@ -65,55 +65,96 @@ const HAIR_TONES={
  publishing_art_director:'#745348',publishing_editor_in_chief:'#bcbcb8',
  executive_assistant:'#3a3a3a',personal_research_assistant:'#554942'
 };
-function appearanceUrl(folder,name){return new URL('looks/'+name+'.txt',folder).href}
-async function appearanceData(folder,name,mime){
- const r=await fetch(appearanceUrl(folder,name));
+function appearanceUrl(folder,name,dir='looks'){return new URL(dir+'/'+name+'.txt',folder).href}
+async function appearanceData(folder,name,mime,dir='looks'){
+ const r=await fetch(appearanceUrl(folder,name,dir));
  if(!r.ok)throw Error('Appearance asset '+name+' '+r.status);
  return 'data:'+mime+';base64,'+(await r.text()).trim();
 }
-function appearanceTexture(folder,name){
- const url=appearanceUrl(folder,name);
+function appearanceTexture(folder,name,dir='looks'){
+ const url=appearanceUrl(folder,name,dir);
  if(!appearanceTextures.has(url)){
-  appearanceTextures.set(url,appearanceData(folder,name,'image/jpeg').then(data=>appearanceLoader.loadAsync(data)).then(t=>{
+  appearanceTextures.set(url,appearanceData(folder,name,'image/jpeg',dir).then(data=>appearanceLoader.loadAsync(data)).then(t=>{
    t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;t.needsUpdate=true;return t;
   }).catch(err=>{console.warn('Optional appearance texture unavailable:',name,err);return null}));
  }
  return appearanceTextures.get(url);
 }
+// V20 sculpt patches are indexed against the existing skinned GLTF vertices.
+// They preserve UVs, joints and every workstation pose; only local geometry changes.
+async function fetchSculpt(folder,id){
+ try{
+  const r=await fetch(new URL('looks20/'+id+'-shape.json',folder));
+  if(!r.ok)throw Error('Sculpt patch '+r.status);
+  return await r.json();
+ }catch(err){console.warn('Optional V20 sculpt unavailable:',id,err);return null}
+}
+function applySculpt(mesh,patch){
+ if(!patch)return false;
+ const g=mesh.geometry,p=g.getAttribute('position'),n=g.getAttribute('normal');
+ if(!p||!n||p.count!==patch.vertices||n.count!==patch.vertices)return false;
+ const bytes=Uint8Array.from(atob(patch.data),c=>c.charCodeAt(0));
+ if(bytes.byteLength!==patch.n*14)return false;
+ const view=new DataView(bytes.buffer);
+ // Validate indices before mutating any vertex.
+ for(let k=0;k<patch.n;k++){const i=view.getUint16(k*14,true);if(i>=p.count)return false}
+ for(let k=0;k<patch.n;k++){
+  const q=k*14,i=view.getUint16(q,true);
+  p.setXYZ(i,p.getX(i)+view.getInt16(q+2,true)*.000004,p.getY(i)+view.getInt16(q+4,true)*.000004,p.getZ(i)+view.getInt16(q+6,true)*.000004);
+  const x=n.getX(i)+view.getInt16(q+8,true)*.000025,y=n.getY(i)+view.getInt16(q+10,true)*.000025,z=n.getZ(i)+view.getInt16(q+12,true)*.000025;
+  const l=Math.hypot(x,y,z)||1;n.setXYZ(i,x/l,y/l,z/l);
+ }
+ p.needsUpdate=true;n.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();return true;
+}
 async function modelFor(loader,meta,a,folderURL){
- const id=a.agent_id;
- const [gltf,skin,eyes,hair]=await Promise.all([
+ const id=a.agent_id,benchmark=NEW_HAIR.has(id);
+ const latestSkin=benchmark?appearanceTexture(folderURL,id+'.jpg','looks20'):Promise.resolve(null);
+ const latestEyes=benchmark?appearanceTexture(folderURL,id+'-eyes.jpg','looks20'):Promise.resolve(null);
+ const latestDetails=benchmark?appearanceData(folderURL,id+'-details.glb','model/gltf-binary','looks20').then(data=>loader.loadAsync(data)).then(g=>g.scene).catch(err=>{console.warn('Optional V20 details unavailable:',id,err);return null}):Promise.resolve(null);
+ const [gltf,skin,eyes,details,sculpt]=await Promise.all([
   loader.loadAsync(new URL('humans/'+id+'.glb',folderURL).href),
-  appearanceTexture(folderURL,id+'.jpg'),
-  appearanceTexture(folderURL,GRAY_EYES.has(id)?'eye-cool-gray.jpg':'eye-neutral-brown.jpg'),
-  NEW_HAIR.has(id)?appearanceData(folderURL,id+'-hair.glb','model/gltf-binary').then(data=>loader.loadAsync(data)).then(g=>g.scene).catch(err=>{console.warn('Optional hairstyle unavailable:',id,err);return null}):Promise.resolve(null)
+  latestSkin.then(t=>t||appearanceTexture(folderURL,id+'.jpg')),
+  latestEyes.then(t=>t||appearanceTexture(folderURL,GRAY_EYES.has(id)?'eye-cool-gray.jpg':'eye-neutral-brown.jpg')),
+  latestDetails,
+  benchmark?fetchSculpt(folderURL,id):Promise.resolve(null)
  ]);
+ const hair=details||(benchmark?await appearanceData(folderURL,id+'-hair.glb','model/gltf-binary').then(data=>loader.loadAsync(data)).then(g=>g.scene).catch(err=>{console.warn('Optional hairstyle unavailable:',id,err);return null}):null);
  const model=gltf.scene,bones=boneInfo(model),scale=meta.height_m/1.75,head=bones.get('head')?.bone;
- const replacement=!!(hair&&head),meshes=[];
+ const replacement=!!(hair&&head),newDetails=!!(details&&head),meshes=[];
+ const patched=new Set();
  model.traverse(o=>{
   if(!o.isMesh)return;
   const mats=Array.isArray(o.material)?o.material:[o.material];
   if(replacement&&mats.some(m=>m.name?.startsWith('Hair ')))o.visible=false;
+  if(newDetails&&id==='personal_research_assistant'&&mats.some(m=>m.name?.startsWith('Glasses |')))o.visible=false;
+  if(sculpt){
+   const target=mats.find(m=>sculpt[m.name]);
+   if(target&&!patched.has(o.geometry)){
+    if(applySculpt(o,sculpt[target.name]))patched.add(o.geometry);
+    else console.warn('V20 geometry mismatch:',id,target.name);
+   }
+  }
   for(const m of mats){
    const name=m.name||'';
-   if(name.startsWith('Skin ')&&skin){m.map=skin;m.color.set(0xffffff);m.roughness=.58;m.needsUpdate=true}
+   if(name.startsWith('Skin ')&&skin){m.map=skin;m.color.set(0xffffff);m.roughness=benchmark ? .60 : .58;m.needsUpdate=true}
    else if(name.startsWith('Brown eyes')&&eyes){m.map=eyes;m.color.set(0xffffff);m.roughness=.3;m.needsUpdate=true}
+   else if(name==='Brows'&&benchmark){m.color.set(id==='executive_assistant'?'#77615a':'#8b786b');m.roughness=.85}
    else if(name.startsWith('Hair ')&&HAIR_TONES[id]){m.color.set(HAIR_TONES[id]);m.roughness=.64}
    else if(name.startsWith('Office textile')){m.roughness=.77}
    else if(name==='Opaque sheer black tights'){m.color.set('#141519');m.roughness=.8}
-   else if(name==='Wardrobe black'||name==='Black knit collar'){m.color.set('#18191c');m.roughness=.81}
+   else if(name==='Wardrobe black'||name==='Black knit collar'){m.color.set(benchmark?'#15161a':'#18191c');m.roughness=.84}
    else if(name==='Wardrobe navy monochrome'){m.color.set('#34363b');m.roughness=.76}
-   else if(name==='Tailored charcoal'&&NEW_HAIR.has(id)){m.color.set('#202126');m.roughness=.76}
+   else if(name==='Tailored charcoal'&&benchmark){m.color.set('#17191d');m.roughness=.80}
    if(m.transparent)m.depthWrite=false;
   }
  });
  if(replacement){
-  hair.name='Updated hairstyle';
+  hair.name=newDetails?'V20 sculpted hairstyle and accessories':'Updated hairstyle';
   model.add(hair);model.updateMatrixWorld(true);head.attach(hair);
  }
  model.scale.setScalar(scale);
  model.traverse(o=>{if(o.isMesh){o.userData.agentId=id;o.castShadow=false;o.receiveShadow=true;if(o.visible)meshes.push(o)}});
- return {model,bones,scale,meshes};
+ return {model,bones,scale,meshes,appearanceVersion:benchmark&&newDetails&&patched.size?'20':'19.1'};
 }
 export async function loadAvatars(manifest,groups,folderURL){
  const layer={entries:[],byId:new Map(),warnings:[],architecture:new Map([...groups].map(([n,g])=>[n,g.children[0]])),mode:'3d',motion:true,time:0,acc:0};

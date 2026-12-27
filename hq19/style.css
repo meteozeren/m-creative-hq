@@ -35,3 +35,6 @@ select{font:inherit;width:100%;border:1px solid #4e6975;border-radius:8px;backgr
 @media(max-width:800px){.opsDialog{width:96vw;padding:15px}.opsConnection,.opsColumns{grid-template-columns:1fr;gap:12px}.opsConnection{padding-bottom:10px}.opsTabs button{font-size:12px;padding:9px}.opsList{max-height:320px}.runTop{align-items:stretch;flex-direction:column}.runActions{justify-content:flex-start}.opsButton{font-size:10px!important;padding:8px!important}.topactions #reset{display:none}.topactions #walkMode{max-width:82px;overflow:hidden}}
 .avatarTools{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.avatarTools .glassBtn{font-size:11px;padding:8px 9px}.agentProfile .fine{max-height:110px;overflow:auto}
 @media(max-width:800px){.avatarTools{max-width:47%}.avatarTools .glassBtn{font-size:10px;padding:6px 8px}.topbar .brand small{display:none}}
+
+/* V20 workstation states */
+.pin.employeePin.workingPin{border:2px solid #e7bb72;background:#62513b;box-shadow:0 0 0 3px #e7bb7240,0 3px 12px #0b161c80}.pin.employeePin.completedPin{border:2px solid #8fd6b9;background:#2c5350}#approachAgent{width:100%;margin:0 0 9px;}

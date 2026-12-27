@@ -19,7 +19,7 @@ const groups=new Map(), pins=[], keys=new Set(), temp=new THREE.Vector3(), front
 const clock=new THREE.Clock();
 let ground,room,env,walkLight,keyLight,ceiling;
 const folderURL=new URL('./',import.meta.url);
-import { loadAvatars, tickAvatars, avatarPortrait, pickAvatar, avatarPosition, setAvatarMode, setAvatarBusy, setAvatarPose } from './avatars.js?v=19.1';
+import { loadAvatars, tickAvatars, avatarPortrait, pickAvatar, avatarPosition, setAvatarMode, setAvatarBusy, setAvatarPose } from './avatars.js?v=20';
 let avatarLayer=null;
 import {initOperations,getToken,runIndividual,showAgentProject,prefillMemory} from './operations.js';
 const busyAgents=new Set(), completedAgents=new Set();let lastTask=null;
@@ -37,7 +37,7 @@ function cards(){drawDirectory();const f=floorInfo[active];$('currentTitle').tex
 function portrait(a){const e=mk('span','portrait',initials(a.role));const url=avatarPortrait(avatarLayer,a);if(url){e.textContent='';e.style.backgroundImage='url("'+url+'")'}return e}
 function initials(s){return s.split(/[\s/-]+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('')}
 function selectFloor(n,walk=false,desk=false){if(!ready)return;active=Math.max(0,Math.min(5,n));walking=Boolean(walk&&active);keys.clear();drag=null;for(const [i,g] of groups)g.visible=!active||active===i;const base=active?(active-1)*manifest.floor_spacing_m:0;ground.position.y=base-.45;ceiling.visible=walking;ceiling.position.y=base+4.02; keyLight.position.set(9,(active?base+1.7:10.5)+13,27);keyLight.target.position.set(1,active?base+1.7:10.5,0);const span=active?10.6:15.7;Object.assign(keyLight.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:.5,far:85});keyLight.shadow.camera.updateProjectionMatrix();renderer.shadowMap.needsUpdate=true;walkLight.visible=walking;walkLight.position.set(0,base+3,1.9);controls.enabled=!walking;
- if(walking){camera=perspective;camera.position.set(desk?3.55:active===5?1.85:0,base+1.68,desk?-0.02:active===5?2.65:3.05);yaw=desk?0:active===5?.35:0;pitch=-.06;look()}else{camera=ortho;ortho.zoom=1;const y=active?base+1.8:10.5;controls.target.set(1.2,y,0);ortho.position.set(active?12.5:14, y+(active?11:13),active?23:32);controls.update()}
+ if(walking){camera=perspective;perspective.fov=73;perspective.updateProjectionMatrix();camera.position.set(desk?3.55:active===5?1.85:0,base+1.68,desk?-0.02:active===5?2.65:3.05);yaw=desk?0:active===5?.35:0;pitch=-.06;look()}else{camera=ortho;ortho.zoom=1;const y=active?base+1.8:10.5;controls.target.set(1.2,y,0);ortho.position.set(active?12.5:14, y+(active?11:13),active?23:32);controls.update()}
  resize();cards();makePins();requestFrame();
 }
 function look(){perspective.rotation.order='YXZ';perspective.rotation.set(pitch,yaw,0);perspective.updateMatrixWorld(true)}
@@ -48,7 +48,7 @@ function makePins(){pins.length=0;$('markers').replaceChildren();if(!active||!ma
  for(const n of manifest.navigation.filter(n=>n.floor===active)){if(n.action==='select_elevator_floor')addPin(n.xyz_m,'↕','Elevator',openLift,true);else if(n.action==='open_floor_directory')addPin(n.xyz_m,'☷','Floor directory',openLift,true);else if(n.action==='ceo_workspace')addPin(n.xyz_m,'M','CEO workspace',()=>selectFloor(5,true,true),true)}
 }
 function addPin(xyz,label,description,onClick,nav=false,agent=null){const b=mk('button','pin'+(nav?' nav':''),label);b.type='button';if(agent)b.classList.add('employeePin');b.dataset.label=description;b.title=description;b.setAttribute('aria-label',description);b.onclick=onClick;$('markers').append(b);const pos=agent&&avatarPosition(avatarLayer,agent);pins.push({element:b,agent,p:pos?pos.clone().add(new THREE.Vector3(0,.20,0)):new THREE.Vector3(xyz[0],xyz[2]+(nav?1.6:1.25),-xyz[1])})}
-function positionPins(){const w=stage.clientWidth,h=stage.clientHeight;camera.updateMatrixWorld(true);for(const p of pins){const live=p.agent&&avatarPosition(avatarLayer,p.agent);if(live)p.p.copy(live).add(new THREE.Vector3(0,.20,0));temp.copy(p.p).project(camera);const visible=markersOn&&Math.abs(temp.x)<1.03&&Math.abs(temp.y)<1.03&&temp.z>=-1&&temp.z<=1;p.element.hidden=!visible;if(visible){p.element.style.left=((temp.x+1)*.5*w)+'px';p.element.style.top=((1-temp.y)*.5*h)+'px'}}}
+function positionPins(){const w=stage.clientWidth,h=stage.clientHeight;camera.updateMatrixWorld(true);for(const p of pins){if(p.agent){const busy=busyAgents.has(p.agent.agent_id),done=completedAgents.has(p.agent.agent_id)&&!busy;p.element.classList.toggle('workingPin',busy);p.element.classList.toggle('completedPin',done);p.element.dataset.label=p.agent.role+(busy?' · Working':done?' · Assignment complete':' · Available');p.element.title=p.element.dataset.label}const live=p.agent&&avatarPosition(avatarLayer,p.agent);if(live)p.p.copy(live).add(new THREE.Vector3(0,.20,0));temp.copy(p.p).project(camera);const visible=markersOn&&Math.abs(temp.x)<1.03&&Math.abs(temp.y)<1.03&&temp.z>=-1&&temp.z<=1;p.element.hidden=!visible;if(visible){p.element.style.left=((temp.x+1)*.5*w)+'px';p.element.style.top=((1-temp.y)*.5*h)+'px'}}}
 function openLift(){if(!ready)return;drawDirectory();$('elevatorDialog').showModal();}
 function localStorageSafe(k,v){try{if(v!==undefined){localStorage.setItem('mcreative17:'+k,v);return true}return localStorage.getItem('mcreative17:'+k)||''}catch{return v===undefined?'':false}}
 function openAgent(a){selectedAgent=a;keys.clear();$('agentFloor').textContent='FLOOR '+String(a.floor).padStart(2,'0')+' · '+floorInfo[a.floor].title.toUpperCase();$('agentTitle').textContent=a.role;const art=avatarPortrait(avatarLayer,a);$('agentPortrait').textContent=art?'':initials(a.role);$('agentPortrait').style.backgroundImage=art?'url("'+art+'")':'';$('agentReference').textContent=a.floor===5?'Visual reference: '+a.avatar.reference:'Fictional character · inspired by '+a.avatar.reference;$('agentDescription').textContent=a.specialty||'Specialized AI employee.';$('agentPose').value=avatarLayer?.byId.get(a.agent_id)?.pose||'auto';$('token').value=getToken();showAgentProject();$('agentRemember').hidden=true;lastTask=null;$('task').value=localStorageSafe('draft:'+a.agent_id);$('taskResult').hidden=true;$('agentDialog').showModal();}
@@ -67,6 +67,36 @@ window.addEventListener('keydown',e=>{if(!walking||document.querySelector('dialo
 for(const b of document.querySelectorAll('[data-dir]')){b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.dir)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(b.dataset.dir)}
 function bindPointer(c){c.addEventListener('pointerdown',e=>{if(walking){drag={x:e.clientX,y:e.clientY,id:e.pointerId};c.setPointerCapture(e.pointerId)}});c.addEventListener('pointermove',e=>{if(walking&&drag&&drag.id===e.pointerId){yaw-=(e.clientX-drag.x)*.005;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-drag.y)*.005,-1.25,1.25);drag={x:e.clientX,y:e.clientY,id:e.pointerId};look();requestFrame()}});c.addEventListener('pointerup',()=>drag=null);c.addEventListener('pointercancel',()=>drag=null);c.addEventListener('lostpointercapture',()=>drag=null)}
 function blocked(x,z){const arr=manifest.walk_obstacles?.[active]||[];return arr.some(([x0,z0,x1,z1])=>x>=x0-.14&&x<=x1+.14&&z>=z0-.14&&z<=z1+.14)}
+// Find an unobstructed eye-level viewpoint without moving the employee or their desk.
+function approachAgent(a){
+ if(!ready||pending||!a)return;
+ const e=avatarLayer?.byId.get(a.agent_id);
+ if(!e?.model){showResult('The 3D model is not available.');return}
+ if(avatarLayer.mode!=='3d'){setAvatarMode(avatarLayer,'3d');$('avatarStyle').textContent='3D people';$('avatarStyle').setAttribute('aria-pressed','true')}
+ selectFloor(a.floor,true);
+ tickAvatars(avatarLayer,0,perspective,active,true);
+ const target=e.model.localToWorld(new THREE.Vector3(0,1.62,.15));
+ const angle=e.group.rotation.y,base=e.group.getWorldPosition(new THREE.Vector3());
+ const sight=new THREE.Raycaster(),architecture=groups.get(active)?.children[0];
+ let chosen=null;
+ for(const delta of [0,.35,-.35,.70,-.70,1.05,-1.05,1.55,-1.55,2.1,-2.1,Math.PI]){
+  for(const radius of [.95,1.20,1.50,1.8,2.1]){
+   const az=angle+delta,x=base.x+Math.sin(az)*radius,z=base.z+Math.cos(az)*radius;
+   if(x<-6.55||x>6.64||z<-3.17||z>3.35||blocked(x,z))continue;
+   const p=new THREE.Vector3(x,target.y+.12,z),direction=target.clone().sub(p);
+   sight.set(p,direction.clone().normalize());sight.near=.025;sight.far=direction.length()-.04;
+   const hits=architecture?sight.intersectObject(architecture,true):[];
+   if(hits.some(h=>{const m=Array.isArray(h.object.material)?h.object.material[h.face?.materialIndex||0]:h.object.material;return m&&!m.transparent&&m.opacity>.8}))continue;
+   chosen=p;break;
+  }if(chosen)break;
+ }
+ if(!chosen){showResult('No clear nearby viewpoint was found. Close this panel and use first-person navigation.');requestFrame();return}
+ $('agentDialog').close();perspective.position.copy(chosen);perspective.fov=48;perspective.updateProjectionMatrix();
+ const towards=target.clone().sub(chosen);yaw=Math.atan2(-towards.x,-towards.z);pitch=Math.atan2(towards.y,Math.hypot(towards.x,towards.z));
+ look();requestFrame();
+}
+$('approachAgent').onclick=()=>approachAgent(selectedAgent);
+
 function walk(dt){if(!keys.size||document.querySelector('dialog[open]'))return false;perspective.getWorldDirection(front);front.y=0;front.normalize();right.crossVectors(front,up).normalize();let dx=0,dz=0;const forward=(keys.has('forward')?1:0)-(keys.has('back')?1:0),side=(keys.has('right')?1:0)-(keys.has('left')?1:0),step=dt*1.75/(forward&&side?Math.SQRT2:1);dx=(front.x*forward+right.x*side)*step;dz=(front.z*forward+right.z*side)*step;const p=perspective.position;const oldBlocked=blocked(p.x,p.z);
  const x=THREE.MathUtils.clamp(p.x+dx,-6.55,6.64),z=THREE.MathUtils.clamp(p.z+dz,-3.17,3.35);if(oldBlocked||!blocked(x,p.z))p.x=x;if(oldBlocked||!blocked(p.x,z))p.z=z;return true}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.1);if(!ready)return;const changed=walking?walk(dt):controls.update();const animated=tickAvatars(avatarLayer,dt,camera,active,changed||framePending);if(changed||framePending||animated){framePending=false;renderer.render(scene,camera);positionPins()}}
