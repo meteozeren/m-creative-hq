@@ -56,6 +56,8 @@ function safeWalk(e,manifest){
 const appearanceTextures=new Map();
 const appearanceLoader=new THREE.TextureLoader();
 const NEW_HAIR=new Set(['executive_assistant','personal_research_assistant']);
+const TRIO_COLUMNS=new Map([['executive_assistant',0],['personal_research_assistant',1],['agency_copywriter',2]]);
+const SCULPTED=new Set([...NEW_HAIR,'agency_copywriter']);
 const GRAY_EYES=new Set(['executive_assistant','personal_research_assistant','finance_controller','agency_art_director','publishing_editor_in_chief','publishing_production_editor','reception_navigation']);
 const HAIR_TONES={
  reception_navigation:'#a39886',finance_controller:'#b2b2b2',finance_accountant:'#aaa29a',
@@ -107,9 +109,9 @@ function applySculpt(mesh,patch){
  p.needsUpdate=true;n.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();return true;
 }
 async function modelFor(loader,meta,a,folderURL){
- const id=a.agent_id,benchmark=NEW_HAIR.has(id);
+ const id=a.agent_id,benchmark=SCULPTED.has(id);
  const latestSkin=benchmark?appearanceTexture(folderURL,id+'.jpg','looks20'):Promise.resolve(null);
- const latestEyes=benchmark?appearanceTexture(folderURL,id+'-eyes.jpg','looks20'):Promise.resolve(null);
+ const latestEyes=NEW_HAIR.has(id)?appearanceTexture(folderURL,id+'-eyes.jpg','looks20'):Promise.resolve(null);
  const latestDetails=benchmark?appearanceData(folderURL,id+'-details.glb','model/gltf-binary','looks20').then(data=>loader.loadAsync(data)).then(g=>g.scene).catch(err=>{console.warn('Optional V20 details unavailable:',id,err);return null}):Promise.resolve(null);
  const [gltf,skin,eyes,details,sculpt]=await Promise.all([
   loader.loadAsync(new URL('humans/'+id+'.glb',folderURL).href),
@@ -118,7 +120,7 @@ async function modelFor(loader,meta,a,folderURL){
   latestDetails,
   benchmark?fetchSculpt(folderURL,id):Promise.resolve(null)
  ]);
- const hair=details||(benchmark?await appearanceData(folderURL,id+'-hair.glb','model/gltf-binary').then(data=>loader.loadAsync(data)).then(g=>g.scene).catch(err=>{console.warn('Optional hairstyle unavailable:',id,err);return null}):null);
+ const hair=details||(NEW_HAIR.has(id)?await appearanceData(folderURL,id+'-hair.glb','model/gltf-binary').then(data=>loader.loadAsync(data)).then(g=>g.scene).catch(err=>{console.warn('Optional hairstyle unavailable:',id,err);return null}):null);
  const model=gltf.scene,bones=boneInfo(model),scale=meta.height_m/1.75,head=bones.get('head')?.bone;
  const replacement=!!(hair&&head),newDetails=!!(details&&head),meshes=[];
  const patched=new Set();
@@ -126,7 +128,7 @@ async function modelFor(loader,meta,a,folderURL){
   if(!o.isMesh)return;
   const mats=Array.isArray(o.material)?o.material:[o.material];
   if(replacement&&mats.some(m=>m.name?.startsWith('Hair ')))o.visible=false;
-  if(newDetails&&id==='personal_research_assistant'&&mats.some(m=>m.name?.startsWith('Glasses |')))o.visible=false;
+  if(newDetails&&(id==='personal_research_assistant'||id==='agency_copywriter')&&mats.some(m=>m.name?.startsWith('Glasses |')))o.visible=false;
   if(sculpt){
    const target=mats.find(m=>sculpt[m.name]);
    if(target&&!patched.has(o.geometry)){
@@ -136,30 +138,37 @@ async function modelFor(loader,meta,a,folderURL){
   }
   for(const m of mats){
    const name=m.name||'';
-   if(name.startsWith('Skin ')&&skin){m.map=skin;m.color.set(0xffffff);m.roughness=benchmark ? .60 : .58;m.needsUpdate=true}
+   if(name.startsWith('Skin ')&&skin){m.map=skin;m.color.set(0xffffff);m.roughness=id==='agency_copywriter' ? .72 : (benchmark ? .60 : .58);if(id==='agency_copywriter'){m.metalness=0;m.envMapIntensity=.55}m.needsUpdate=true}
    else if(name.startsWith('Brown eyes')&&eyes){m.map=eyes;m.color.set(0xffffff);m.roughness=.3;m.needsUpdate=true}
-   else if(name==='Brows'&&benchmark){m.color.set(id==='executive_assistant'?'#77615a':'#8b786b');m.roughness=.85}
+   else if(name==='Brows'&&benchmark){m.color.set(id==='executive_assistant'?'#77615a':id==='personal_research_assistant'?'#8b786b':'#695c52');m.roughness=.85}
    else if(name.startsWith('Hair ')&&HAIR_TONES[id]){m.color.set(HAIR_TONES[id]);m.roughness=.64}
    else if(name.startsWith('Office textile')){m.roughness=.77}
-   else if(name==='Opaque sheer black tights'){m.color.set('#141519');m.roughness=.8}
+   else if(name==='Opaque sheer black tights'){m.color.set(id==='executive_assistant'?'#101114':'#141519');m.roughness=.89}
    else if(name==='Wardrobe black'||name==='Black knit collar'){m.color.set(benchmark?'#15161a':'#18191c');m.roughness=.84}
+   else if(id==='agency_copywriter'&&name==='Wardrobe black monochrome'){m.color.set('#303238');m.roughness=.83}
    else if(name==='Wardrobe navy monochrome'){m.color.set('#34363b');m.roughness=.76}
    else if(name==='Tailored charcoal'&&benchmark){m.color.set('#17191d');m.roughness=.80}
    if(m.transparent)m.depthWrite=false;
   }
  });
  if(replacement){
-  hair.name=newDetails?'V20 sculpted hairstyle and accessories':'Updated hairstyle';
-  model.add(hair);model.updateMatrixWorld(true);head.attach(hair);
+  hair.name=newDetails?'Sculpted head details and accessories':'Updated hairstyle';
+  model.add(hair);model.updateMatrixWorld(true);
+  if(id==='agency_copywriter'&&newDetails){
+   const neck=bones.get('neck01')?.bone;
+   let collar=null;hair.traverse(o=>{if(o.isMesh&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m.name==='Ribbed black turtleneck'))collar=o});
+   if(neck&&collar)neck.attach(collar);
+  }
+  head.attach(hair);
  }
  model.scale.setScalar(scale);
  model.traverse(o=>{if(o.isMesh){o.userData.agentId=id;o.castShadow=false;o.receiveShadow=true;if(o.visible)meshes.push(o)}});
- return {model,bones,scale,meshes,appearanceVersion:benchmark&&newDetails&&patched.size?'20':'19.1'};
+ return {model,bones,scale,meshes,appearanceVersion:benchmark&&newDetails&&patched.size?(id==='agency_copywriter'?'20.1':'20'):'19.1'};
 }
 export async function loadAvatars(manifest,groups,folderURL){
  const layer={entries:[],byId:new Map(),warnings:[],architecture:new Map([...groups].map(([n,g])=>[n,g.children[0]])),mode:'3d',motion:true,time:0,acc:0};
- const atlases=new Map(),sheets=[...new Set(manifest.agent_positions.map(a=>a.avatar?.sheet).filter(Boolean))];
- await Promise.all(sheets.map(async s=>{try{const image=await loadImage(new URL('avatars/cast-'+s+'.png',folderURL).href);atlases.set(s,readAtlas(image))}catch(e){layer.warnings.push(e.message)}}));
+ const atlases=new Map(),sheets=[...new Set([...manifest.agent_positions.map(a=>a.avatar?.sheet).filter(Boolean),'J'])];
+ await Promise.all(sheets.map(async s=>{try{const image=await loadImage(s==='J'?await appearanceData(folderURL,'cast-J.webp','image/webp','avatars'):new URL('avatars/cast-'+s+'.png',folderURL).href);atlases.set(s,readAtlas(image))}catch(e){layer.warnings.push(e.message)}}));
  const groundMaterial=new THREE.MeshBasicMaterial({map:contactTexture(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
  const loader=new GLTFLoader();
  const list=manifest.agent_positions;
@@ -168,7 +177,9 @@ export async function loadAvatars(manifest,groups,folderURL){
   const group=new THREE.Group();group.name='Employee • '+a.role;const photoBase=new THREE.Vector3(meta.xy_m[0],.07,-meta.xy_m[1]);const seat=meta.seat_xy_m||a.xyz_m;const base=a.agent_id==='executive_assistant'?photoBase.clone():new THREE.Vector3(seat[0],.07,-seat[1]);group.position.copy(base);floor.add(group);
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(.72,.56),groundMaterial);shadow.rotation.x=-Math.PI/2;shadow.position.y=.009;group.add(shadow);
   const e={a,group,base,photoBase,phase:si*.85+list.indexOf(a)*.64,height:meta.height_m,portrait:'',atlas:null,b:null,photo:null,model:null,bones:new Map(),meshes:[],scale:1,busy:false,pose:'auto',seated:a.agent_id!=='executive_assistant',path:new THREE.Vector3(),shadow};
-  const atlas=atlases.get(meta.sheet);if(atlas){try{e.atlas=atlas;e.b=columnBounds(atlas,meta.column,meta.columns||4);e.portrait=portrait(atlas,e.b);e.photo=photoMesh(atlas,e.b,e.height);e.photo.userData.agentId=a.agent_id;group.add(e.photo)}catch(err){layer.warnings.push(a.agent_id+': '+err.message)}}
+  const trio=TRIO_COLUMNS.has(a.agent_id)&&atlases.get('J');
+  const candidates=trio?[{atlas:trio,column:TRIO_COLUMNS.get(a.agent_id),columns:3},{atlas:atlases.get(meta.sheet),column:meta.column,columns:meta.columns||4}]:[{atlas:atlases.get(meta.sheet),column:meta.column,columns:meta.columns||4}];
+  for(const ref of candidates){if(!ref.atlas)continue;try{const bounds=columnBounds(ref.atlas,ref.column,ref.columns);e.atlas=ref.atlas;e.b=bounds;e.portrait=portrait(ref.atlas,bounds);e.photo=photoMesh(ref.atlas,bounds,e.height);e.photo.userData.agentId=a.agent_id;group.add(e.photo);break}catch(err){console.warn('Portrait fallback:',a.agent_id,err.message)}}
   try{Object.assign(e,await modelFor(loader,meta,a,folderURL));group.add(e.model);e.model.visible=true; if(e.photo)e.photo.visible=false;}catch(err){layer.warnings.push(a.agent_id+': 3D asset unavailable');console.warn(err)}
   e.path=safeWalk(e,manifest);if(!WALKERS.has(a.agent_id))e.path.set(0,0,0);layer.entries.push(e);layer.byId.set(a.agent_id,e);
  }))}layer.entries.sort((a,b)=>list.indexOf(a.a)-list.indexOf(b.a));

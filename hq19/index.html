@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>M Creative HQ — V.20</title>
+<title>M Creative HQ — V.20.1</title>
 <link rel="stylesheet" href="./style.css?v=20">
 <script type="importmap">{"imports":{"three":"../hq17/vendor/three.module.js"}}</script>
 </head>
@@ -16,7 +16,7 @@
  <aside class="directory" aria-label="Floor directory">
   <p class="sectionLabel">DIRECTORY</p>
   <div id="floors" class="floors"></div>
-  <div class="buildingInfo"><span>HQ / V.20</span><strong>5 floors</strong><p>20 employees</p></div>
+  <div class="buildingInfo"><span>HQ / V.20.1</span><strong>5 floors</strong><p>20 employees</p></div>
  </aside>
  <section class="viewport" aria-label="Interactive 3D office" id="viewport">
   <div class="canvasWrap" id="stage"><div class="cover" id="cover"><img src="../hq17/preview.png" alt="M Creative five-floor architectural render"><div id="loading" role="status"><span id="loadingText">Loading headquarters…</span><div class="progress"><i id="progressBar"></i></div></div></div><div id="markers" class="markers"></div></div>
@@ -46,5 +46,5 @@
 <section id="opsMemory" class="opsPane" data-pane="memory" hidden><div class="opsColumns"><form id="memoryForm" class="opsForm"><h3>Approve a memory</h3><label for="memoryScope">Scope</label><select id="memoryScope"><option value="company">Company-wide</option><option value="employee">Employee-specific</option><option value="project">Project-specific</option></select><div id="memoryEmployeeWrap" hidden><label for="memoryEmployee">Employee</label><select id="memoryEmployee"></select></div><div id="memoryProjectWrap" hidden><label for="memoryProject">Project</label><select id="memoryProject"></select></div><label for="memoryTitle">Title</label><input id="memoryTitle" maxlength="120" required placeholder="Company visual standards"><label for="memoryContent">Approved information</label><textarea id="memoryContent" maxlength="6000" rows="5" required placeholder="Preferences, verified facts, decisions or instructions"></textarea><button class="primary" type="submit">Save memory</button><p class="fine">Only approve information you want future employees to receive. Remove obsolete notes as needed.</p></form><div><div class="opsToolbar"><h3>Saved memory</h3><select id="memoryFilter" aria-label="Filter memory"><option value="all">All scopes</option><option value="company">Company</option><option value="employee">Employee</option><option value="project">Project</option></select></div><div id="memoryList" class="opsList"></div></div></div></section>
 <section id="opsHistory" class="opsPane" data-pane="history" hidden><div class="opsToolbar"><h3>Employee history</h3><button id="refreshHistory" class="outline" type="button">Refresh</button></div><div class="opsColumns"><div id="historyList" class="opsList"></div><article id="historyDetail" class="opsOutput"><p class="fine">Select an assignment to read its saved result.</p></article></div></section>
 </div><p class="fine opsFoot">Private single-owner workspace. Never commit API keys or access tokens. Workflows run only while you explicitly execute them.</p></dialog>
-<script type="module" src="./viewer.js?v=20"></script>
+<script type="module" src="./viewer.js?v=20.1"></script>
 </body></html>

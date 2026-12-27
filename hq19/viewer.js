@@ -19,7 +19,7 @@ const groups=new Map(), pins=[], keys=new Set(), temp=new THREE.Vector3(), front
 const clock=new THREE.Clock();
 let ground,room,env,walkLight,keyLight,ceiling;
 const folderURL=new URL('./',import.meta.url);
-import { loadAvatars, tickAvatars, avatarPortrait, pickAvatar, avatarPosition, setAvatarMode, setAvatarBusy, setAvatarPose } from './avatars.js?v=20';
+import { loadAvatars, tickAvatars, avatarPortrait, pickAvatar, avatarPosition, setAvatarMode, setAvatarBusy, setAvatarPose } from './avatars.js?v=20.1';
 let avatarLayer=null;
 import {initOperations,getToken,runIndividual,showAgentProject,prefillMemory} from './operations.js';
 const busyAgents=new Set(), completedAgents=new Set();let lastTask=null;
