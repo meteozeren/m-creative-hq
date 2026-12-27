@@ -1,0 +1,757 @@
+{
+  "project": "M Creative HQ",
+  "version": "V16",
+  "floor_spacing_m": 4.27,
+  "units": "meters",
+  "floors": [
+    {
+      "floor": 1,
+      "scene": "01 • Reception and Lobby — V15",
+      "elevation_m": 0.0,
+      "module": "Building module 01 — Reception and navigation",
+      "object_count": 332
+    },
+    {
+      "floor": 2,
+      "scene": "02 • Accounting and Legal — V16",
+      "elevation_m": 4.269999980926514,
+      "module": "Building module 02 — Accounting and Legal",
+      "object_count": 948
+    },
+    {
+      "floor": 3,
+      "scene": "03 • Advertising Agency — V13",
+      "elevation_m": 8.539999961853027,
+      "module": "Building module 03 — Advertising agency",
+      "object_count": 988
+    },
+    {
+      "floor": 4,
+      "scene": "04 • Publishing House — V14",
+      "elevation_m": 12.8100004196167,
+      "module": "Building module 04 — Publishing house",
+      "object_count": 1865
+    },
+    {
+      "floor": 5,
+      "scene": "05 • CEO Penthouse — V12",
+      "elevation_m": 17.079999923706055,
+      "module": "Building module 05 — CEO Penthouse",
+      "object_count": 1476
+    }
+  ],
+  "agent_positions": [
+    {
+      "floor": 1,
+      "name": "F01 | AGENT • Reception and navigation",
+      "xyz_m": [
+        -0.2800000011920929,
+        2.6600000858306885,
+        0.04500000178813934
+      ],
+      "agent_id": "reception_navigation",
+      "role": "Reception / Navigation"
+    },
+    {
+      "floor": 2,
+      "name": "F02 | AGENT • Financial Controller",
+      "xyz_m": [
+        -5.300000190734863,
+        0.5099999904632568,
+        4.315000057220459
+      ],
+      "agent_id": "finance_controller",
+      "role": "Financial Controller"
+    },
+    {
+      "floor": 2,
+      "name": "F02 | AGENT • Accountant",
+      "xyz_m": [
+        -3.059999942779541,
+        0.5099999904632568,
+        4.315000057220459
+      ],
+      "agent_id": "finance_accountant",
+      "role": "Accountant"
+    },
+    {
+      "floor": 2,
+      "name": "F02 | AGENT • Legal Counsel",
+      "xyz_m": [
+        2.569999933242798,
+        0.5099999904632568,
+        4.315000057220459
+      ],
+      "agent_id": "legal_counsel",
+      "role": "Legal Counsel"
+    },
+    {
+      "floor": 2,
+      "name": "F02 | AGENT • Compliance Specialist",
+      "xyz_m": [
+        4.869999885559082,
+        0.5099999904632568,
+        4.315000057220459
+      ],
+      "agent_id": "legal_compliance",
+      "role": "Compliance Specialist"
+    },
+    {
+      "floor": 3,
+      "name": "F03 | AGENT • Photographer / Producer",
+      "xyz_m": [
+        -3.25,
+        1.350000023841858,
+        8.585000038146973
+      ],
+      "agent_id": "agency_photographer",
+      "role": "Photographer / Producer"
+    },
+    {
+      "floor": 3,
+      "name": "F03 | AGENT • Creative Director",
+      "xyz_m": [
+        -1.0499999523162842,
+        0.10000000149011612,
+        8.59000015258789
+      ],
+      "agent_id": "agency_creative_director",
+      "role": "Creative Director"
+    },
+    {
+      "floor": 3,
+      "name": "F03 | AGENT • Art Director",
+      "xyz_m": [
+        0.6100000143051147,
+        0.10000000149011612,
+        8.59000015258789
+      ],
+      "agent_id": "agency_art_director",
+      "role": "Art Director"
+    },
+    {
+      "floor": 3,
+      "name": "F03 | AGENT • Copywriter",
+      "xyz_m": [
+        -1.0499999523162842,
+        2.4000000953674316,
+        8.59000015258789
+      ],
+      "agent_id": "agency_copywriter",
+      "role": "Copywriter"
+    },
+    {
+      "floor": 3,
+      "name": "F03 | AGENT • Designer",
+      "xyz_m": [
+        0.6100000143051147,
+        2.4000000953674316,
+        8.59000015258789
+      ],
+      "agent_id": "agency_designer",
+      "role": "Designer"
+    },
+    {
+      "floor": 3,
+      "name": "F03 | AGENT • Senior Retoucher",
+      "xyz_m": [
+        3.490000009536743,
+        0.6499999761581421,
+        8.585000038146973
+      ],
+      "agent_id": "agency_retoucher",
+      "role": "Senior Retoucher"
+    },
+    {
+      "floor": 3,
+      "name": "F03 | AGENT • Motion Designer",
+      "xyz_m": [
+        5.349999904632568,
+        0.6499999761581421,
+        8.585000038146973
+      ],
+      "agent_id": "agency_motion",
+      "role": "Motion Designer"
+    },
+    {
+      "floor": 4,
+      "name": "F04 | AGENT • Managing Editor",
+      "xyz_m": [
+        -0.9900000095367432,
+        0.17000000178813934,
+        12.855000495910645
+      ],
+      "agent_id": "publishing_managing_editor",
+      "role": "Managing Editor"
+    },
+    {
+      "floor": 4,
+      "name": "F04 | AGENT • Staff Writer",
+      "xyz_m": [
+        0.6600000262260437,
+        0.17000000178813934,
+        12.855000495910645
+      ],
+      "agent_id": "publishing_staff_writer",
+      "role": "Staff Writer"
+    },
+    {
+      "floor": 4,
+      "name": "F04 | AGENT • Copy Editor",
+      "xyz_m": [
+        -0.9900000095367432,
+        2.509999990463257,
+        12.855000495910645
+      ],
+      "agent_id": "publishing_copy_editor",
+      "role": "Copy Editor"
+    },
+    {
+      "floor": 4,
+      "name": "F04 | AGENT • Editorial Art Director",
+      "xyz_m": [
+        0.6600000262260437,
+        2.509999990463257,
+        12.855000495910645
+      ],
+      "agent_id": "publishing_art_director",
+      "role": "Editorial Art Director"
+    },
+    {
+      "floor": 4,
+      "name": "F04 | AGENT • Editor-in-Chief",
+      "xyz_m": [
+        4.420000076293945,
+        0.9800000190734863,
+        12.855000495910645
+      ],
+      "agent_id": "publishing_editor_in_chief",
+      "role": "Editor-in-Chief"
+    },
+    {
+      "floor": 4,
+      "name": "F04 | AGENT • Production Editor",
+      "xyz_m": [
+        3.5,
+        -2.5299999713897705,
+        12.855000495910645
+      ],
+      "agent_id": "publishing_production_editor",
+      "role": "Production Editor"
+    }
+  ],
+  "navigation": [
+    {
+      "floor": 1,
+      "name": "F01 | NAV • Company directory",
+      "xyz_m": [
+        2.5799999237060547,
+        -1.2999999523162842,
+        0.04500000178813934
+      ],
+      "action": "open_floor_directory"
+    },
+    {
+      "floor": 1,
+      "name": "F01 | NAV • Main entrance spawn",
+      "xyz_m": [
+        0.0,
+        -3.119999885559082,
+        0.04500000178813934
+      ],
+      "action": "spawn"
+    },
+    {
+      "floor": 1,
+      "name": "F01 | NAV • Floor 01 elevator",
+      "xyz_m": [
+        7.389999866485596,
+        -2.5,
+        0.04500000178813934
+      ],
+      "action": "select_elevator_floor"
+    },
+    {
+      "floor": 2,
+      "name": "F02 | NAV • Floor 02 elevator",
+      "xyz_m": [
+        7.389999866485596,
+        -2.5,
+        4.315000057220459
+      ],
+      "action": "select_elevator_floor"
+    },
+    {
+      "floor": 3,
+      "name": "F03 | NAV • Floor 03 elevator",
+      "xyz_m": [
+        7.389999866485596,
+        -2.5,
+        8.585000038146973
+      ],
+      "action": "select_elevator_floor"
+    },
+    {
+      "floor": 4,
+      "name": "F04 | NAV • Floor 04 elevator",
+      "xyz_m": [
+        7.389999866485596,
+        -2.5,
+        12.855000495910645
+      ],
+      "action": "select_elevator_floor"
+    },
+    {
+      "floor": 5,
+      "name": "F05 | NAV • Floor 05 elevator",
+      "xyz_m": [
+        7.389999866485596,
+        -2.5,
+        17.125
+      ],
+      "action": "select_elevator_floor"
+    },
+    {
+      "floor": 5,
+      "name": "F05 | NAV • CEO desk",
+      "xyz_m": [
+        3.549999952316284,
+        0.9800000190734863,
+        17.125
+      ],
+      "action": "ceo_workspace"
+    }
+  ],
+  "walk_obstacles": {
+    "1": [
+      [
+        -1.375,
+        -1.86,
+        1.375,
+        -0.98
+      ],
+      [
+        -1.215,
+        -2.285,
+        1.215,
+        -1.715
+      ],
+      [
+        -6.11,
+        -1.642,
+        -5.25,
+        0.743
+      ],
+      [
+        -5.973,
+        -1.49,
+        -5.303,
+        -0.801
+      ],
+      [
+        -6.119,
+        -1.493,
+        -5.822,
+        -0.798
+      ],
+      [
+        -5.973,
+        -0.793,
+        -5.303,
+        -0.104
+      ],
+      [
+        -6.119,
+        -0.796,
+        -5.822,
+        -0.101
+      ],
+      [
+        -5.973,
+        -0.096,
+        -5.303,
+        0.593
+      ],
+      [
+        -6.119,
+        -0.099,
+        -5.822,
+        0.596
+      ],
+      [
+        -6.1,
+        -1.642,
+        -5.26,
+        -1.482
+      ],
+      [
+        -6.1,
+        0.582,
+        -5.26,
+        0.742
+      ],
+      [
+        -5.931,
+        0.15,
+        -5.67,
+        0.591
+      ],
+      [
+        2.215,
+        0.86,
+        2.945,
+        0.96
+      ]
+    ],
+    "2": [
+      [
+        -5.93,
+        -1.66,
+        -4.15,
+        -0.9
+      ],
+      [
+        -3.69,
+        -1.66,
+        -1.91,
+        -0.9
+      ],
+      [
+        -6.16,
+        -3.2,
+        -4.34,
+        -2.6
+      ],
+      [
+        -6.125,
+        -3.175,
+        -4.375,
+        -2.625
+      ],
+      [
+        -3.79,
+        -3.2,
+        -1.97,
+        -2.6
+      ],
+      [
+        -3.755,
+        -3.175,
+        -2.005,
+        -2.625
+      ],
+      [
+        1.94,
+        -1.66,
+        3.72,
+        -0.9
+      ],
+      [
+        4.24,
+        -1.66,
+        6.02,
+        -0.9
+      ],
+      [
+        1.91,
+        -3.2,
+        3.73,
+        -2.6
+      ],
+      [
+        1.945,
+        -3.175,
+        3.695,
+        -2.625
+      ],
+      [
+        4.24,
+        -3.2,
+        6.06,
+        -2.6
+      ],
+      [
+        4.275,
+        -3.175,
+        6.025,
+        -2.625
+      ],
+      [
+        -6.675,
+        0.255,
+        -6.605,
+        2.805
+      ],
+      [
+        0.014,
+        -2.49,
+        0.026,
+        -1.67
+      ],
+      [
+        0.014,
+        -3.28,
+        0.026,
+        -2.54
+      ],
+      [
+        1.764,
+        0.63,
+        1.776,
+        2.93
+      ],
+      [
+        6.614,
+        0.63,
+        6.626,
+        2.93
+      ]
+    ],
+    "3": [
+      [
+        -6.065,
+        2.113,
+        -4.135,
+        2.998
+      ],
+      [
+        -4.606,
+        2.276,
+        -4.209,
+        3.027
+      ],
+      [
+        -4.605,
+        2.274,
+        -4.208,
+        3.025
+      ],
+      [
+        -4.606,
+        2.271,
+        -4.209,
+        3.023
+      ],
+      [
+        -5.991,
+        2.274,
+        -5.594,
+        3.025
+      ],
+      [
+        -5.991,
+        2.271,
+        -5.594,
+        3.023
+      ],
+      [
+        -5.991,
+        2.271,
+        -5.594,
+        3.023
+      ],
+      [
+        -5.992,
+        2.457,
+        -5.593,
+        2.989
+      ],
+      [
+        -4.607,
+        2.454,
+        -4.208,
+        2.987
+      ],
+      [
+        -1.945,
+        -1.225,
+        1.505,
+        -0.435
+      ],
+      [
+        -1.945,
+        -2.065,
+        1.505,
+        -1.275
+      ],
+      [
+        2.68,
+        -2.0,
+        6.16,
+        -1.76
+      ],
+      [
+        4.13,
+        1.45,
+        5.01,
+        2.33
+      ]
+    ],
+    "4": [
+      [
+        -1.89,
+        -1.3,
+        1.53,
+        -0.52
+      ],
+      [
+        -1.89,
+        -2.14,
+        1.53,
+        -1.36
+      ],
+      [
+        -1.335,
+        1.74,
+        1.215,
+        2.64
+      ],
+      [
+        3.195,
+        -2.3,
+        5.645,
+        -1.44
+      ],
+      [
+        6.08,
+        -2.32,
+        6.66,
+        -0.58
+      ]
+    ],
+    "5": [
+      [
+        -5.575,
+        -1.49,
+        -2.425,
+        -0.47
+      ],
+      [
+        2.225,
+        -2.27,
+        4.875,
+        -1.39
+      ],
+      [
+        2.57,
+        -2.175,
+        3.19,
+        -1.965
+      ],
+      [
+        2.587,
+        -2.128,
+        3.187,
+        -1.96
+      ],
+      [
+        2.598,
+        -2.118,
+        3.179,
+        -1.958
+      ],
+      [
+        3.236,
+        -2.165,
+        3.864,
+        -2.115
+      ],
+      [
+        3.24,
+        -2.117,
+        3.86,
+        -2.109
+      ],
+      [
+        3.25,
+        -2.11,
+        3.85,
+        -2.105
+      ],
+      [
+        3.91,
+        -2.175,
+        4.53,
+        -1.965
+      ],
+      [
+        3.913,
+        -2.128,
+        4.513,
+        -1.96
+      ],
+      [
+        3.921,
+        -2.118,
+        4.502,
+        -1.958
+      ],
+      [
+        3.43,
+        1.09,
+        4.77,
+        1.71
+      ],
+      [
+        2.907,
+        2.25,
+        5.293,
+        3.11
+      ],
+      [
+        3.06,
+        2.303,
+        3.749,
+        2.973
+      ],
+      [
+        3.057,
+        2.822,
+        3.752,
+        3.119
+      ],
+      [
+        3.757,
+        2.303,
+        4.446,
+        2.973
+      ],
+      [
+        3.754,
+        2.822,
+        4.449,
+        3.119
+      ],
+      [
+        4.454,
+        2.303,
+        5.143,
+        2.973
+      ],
+      [
+        4.451,
+        2.822,
+        5.146,
+        3.119
+      ],
+      [
+        2.908,
+        2.26,
+        3.068,
+        3.1
+      ],
+      [
+        5.132,
+        2.26,
+        5.292,
+        3.1
+      ],
+      [
+        4.7,
+        2.67,
+        5.141,
+        2.931
+      ]
+    ]
+  }
+}
